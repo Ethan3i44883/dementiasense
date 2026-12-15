@@ -1,0 +1,112 @@
+{
+  "everyday": {
+    "model_type": "RandomForest",
+    "features": [
+      "Age",
+      "Gender",
+      "EducationLevel",
+      "BMI",
+      "Smoking",
+      "AlcoholConsumption",
+      "PhysicalActivity",
+      "DietQuality",
+      "SleepQuality",
+      "FamilyHistoryAlzheimers",
+      "CardiovascularDisease",
+      "Diabetes",
+      "Depression",
+      "HeadInjury",
+      "Hypertension",
+      "FunctionalAssessment",
+      "MemoryComplaints",
+      "BehavioralProblems",
+      "ADL",
+      "Confusion",
+      "Disorientation",
+      "PersonalityChanges",
+      "DifficultyCompletingTasks",
+      "Forgetfulness"
+    ],
+    "accuracy": 0.849,
+    "auc": 0.874,
+    "top_factors": {
+      "FunctionalAssessment": 0.2715,
+      "ADL": 0.2602,
+      "MemoryComplaints": 0.1423,
+      "BehavioralProblems": 0.0713,
+      "SleepQuality": 0.0392,
+      "DietQuality": 0.0351,
+      "PhysicalActivity": 0.0346,
+      "AlcoholConsumption": 0.0345,
+      "BMI": 0.0337,
+      "Age": 0.0262
+    }
+  },
+  "advanced": {
+    "model_type": "RandomForest",
+    "features": [
+      "Age",
+      "Gender",
+      "EducationLevel",
+      "BMI",
+      "Smoking",
+      "AlcoholConsumption",
+      "PhysicalActivity",
+      "DietQuality",
+      "SleepQuality",
+      "FamilyHistoryAlzheimers",
+      "CardiovascularDisease",
+      "Diabetes",
+      "Depression",
+      "HeadInjury",
+      "Hypertension",
+      "FunctionalAssessment",
+      "MemoryComplaints",
+      "BehavioralProblems",
+      "ADL",
+      "Confusion",
+      "Disorientation",
+      "PersonalityChanges",
+      "DifficultyCompletingTasks",
+      "Forgetfulness",
+      "MMSE",
+      "SystolicBP",
+      "DiastolicBP",
+      "CholesterolTotal",
+      "CholesterolLDL",
+      "CholesterolHDL",
+      "CholesterolTriglycerides"
+    ],
+    "accuracy": 0.953,
+    "auc": 0.941,
+    "top_factors": {
+      "FunctionalAssessment": 0.2233,
+      "ADL": 0.2039,
+      "MMSE": 0.151,
+      "MemoryComplaints": 0.1268,
+      "BehavioralProblems": 0.0601,
+      "SleepQuality": 0.0203,
+      "CholesterolTriglycerides": 0.0202,
+      "CholesterolHDL": 0.0196,
+      "BMI": 0.0189,
+      "PhysicalActivity": 0.0185
+    }
+  },
+  "low_cut": 0.33,
+  "high_cut": 0.66,
+  "band_rates": {
+    "everyday": {
+      "Low": 0.045,
+      "Moderate": 0.418,
+      "High": 0.785
+    },
+    "advanced": {
+      "Low": 0.049,
+      "Moderate": 0.321,
+      "High": 0.946
+    }
+  },
+  "n_training_rows": 2149,
+  "baseline_accuracy": 0.647,
+  "sklearn_version": "1.9.1"
+}
