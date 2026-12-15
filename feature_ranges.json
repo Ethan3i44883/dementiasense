@@ -1,0 +1,157 @@
+{
+  "Age": {
+    "min": 60.0,
+    "max": 90.0,
+    "median": 75.0
+  },
+  "Gender": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 1.0
+  },
+  "EducationLevel": {
+    "min": 0.0,
+    "max": 3.0,
+    "median": 1.0
+  },
+  "BMI": {
+    "min": 15.01,
+    "max": 39.99,
+    "median": 27.82
+  },
+  "Smoking": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "AlcoholConsumption": {
+    "min": 0.0,
+    "max": 19.99,
+    "median": 9.93
+  },
+  "PhysicalActivity": {
+    "min": 0.0,
+    "max": 9.99,
+    "median": 4.77
+  },
+  "DietQuality": {
+    "min": 0.01,
+    "max": 10.0,
+    "median": 5.08
+  },
+  "SleepQuality": {
+    "min": 4.0,
+    "max": 10.0,
+    "median": 7.12
+  },
+  "FamilyHistoryAlzheimers": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "CardiovascularDisease": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "Diabetes": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "Depression": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "HeadInjury": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "Hypertension": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "FunctionalAssessment": {
+    "min": 0.0,
+    "max": 10.0,
+    "median": 5.09
+  },
+  "MemoryComplaints": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "BehavioralProblems": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "ADL": {
+    "min": 0.0,
+    "max": 10.0,
+    "median": 5.04
+  },
+  "Confusion": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "Disorientation": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "PersonalityChanges": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "DifficultyCompletingTasks": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "Forgetfulness": {
+    "min": 0.0,
+    "max": 1.0,
+    "median": 0.0
+  },
+  "MMSE": {
+    "min": 0.01,
+    "max": 29.99,
+    "median": 14.44
+  },
+  "SystolicBP": {
+    "min": 90.0,
+    "max": 179.0,
+    "median": 134.0
+  },
+  "DiastolicBP": {
+    "min": 60.0,
+    "max": 119.0,
+    "median": 91.0
+  },
+  "CholesterolTotal": {
+    "min": 150.09,
+    "max": 299.99,
+    "median": 225.09
+  },
+  "CholesterolLDL": {
+    "min": 50.23,
+    "max": 199.97,
+    "median": 123.34
+  },
+  "CholesterolHDL": {
+    "min": 20.0,
+    "max": 99.98,
+    "median": 59.77
+  },
+  "CholesterolTriglycerides": {
+    "min": 50.41,
+    "max": 399.94,
+    "median": 230.3
+  }
+}
