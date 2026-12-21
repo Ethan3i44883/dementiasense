@@ -1,0 +1,16 @@
+[theme]
+base = "light"
+primaryColor = "#2F7A63"
+backgroundColor = "#F1F5EC"
+secondaryBackgroundColor = "#E3ECDB"
+textColor = "#1F4A40"
+borderColor = "#D3E0CA"
+linkColor = "#2F7A63"
+font = "Atkinson Hyperlegible Next:https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap, sans-serif"
+headingFont = "Young Serif:https://fonts.googleapis.com/css2?family=Young+Serif&display=swap, serif"
+baseFontSize = 18
+baseRadius = "large"
+showWidgetBorder = true
+
+[client]
+toolbarMode = "minimal"
