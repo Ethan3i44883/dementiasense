@@ -5,116 +5,150 @@
 # small picture (an <img>) with its animations built in.
 
 import base64
+from html import escape
 
 GLOBAL_CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Young+Serif&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap');
 
-:root {
-  --pine: #1F4A40;      /* headings and text */
-  --leaf: #2F7A63;      /* buttons, chosen answers */
-  --leaf-dark: #245F4D;
-  --sage: #F1F5EC;      /* page background */
-  --mist: #E3ECDB;
-  --line: #D3E0CA;
-  --marigold: #F2B03D;  /* warm accent */
-  --blush: #F6D3C3;
-  --muted: #52695F;
-  --serif: 'Young Serif', Georgia, serif;
-  --bounce: cubic-bezier(.34, 1.56, .64, 1);
-}
+/* The colours come from the chosen theme (see THEMES further down), as --variables. */
+:root { --serif: 'Young Serif', Georgia, serif; --bounce: cubic-bezier(.34, 1.56, .64, 1); }
 
 /* ---------- living background ----------
-   Two big layers of soft colour (sage, butter, sky, blush, lavender) drift and turn very slowly,
-   so the colours blend into each other. Light specks float upward, and a faint grain makes it
-   feel like paper instead of a screen. */
-.stApp { background: #F3F6EE; }
+   Two big layers of soft colour drift, turn and swell slowly so the colours keep blending.
+   On top of them, leaves and petals drift down, fireflies wander and glow, and clouds float past
+   (the .life layer). A faint grain makes it feel like paper instead of a screen. */
+.stApp { background: var(--bg); }
 .stApp::before, .stApp::after {
   content: ""; position: fixed; inset: -35%; z-index: 0; pointer-events: none;
 }
 .stApp::before {
   background:
-    radial-gradient(26% 28% at 22% 28%, rgba(196, 226, 194, .95), transparent 70%),
-    radial-gradient(24% 26% at 78% 20%, rgba(250, 221, 162, .85), transparent 70%),
-    radial-gradient(28% 30% at 72% 78%, rgba(193, 223, 236, .80), transparent 70%),
-    radial-gradient(22% 24% at 26% 80%, rgba(247, 212, 197, .75), transparent 70%);
-  animation: blendA 48s ease-in-out infinite alternate;
+    radial-gradient(26% 28% at 22% 28%, var(--b1), transparent 70%),
+    radial-gradient(24% 26% at 78% 20%, var(--b2), transparent 70%),
+    radial-gradient(28% 30% at 72% 78%, var(--b3), transparent 70%),
+    radial-gradient(22% 24% at 26% 80%, var(--b4), transparent 70%);
+  animation: blendA 30s ease-in-out infinite alternate;
 }
 .stApp::after {
   background:
-    radial-gradient(20% 22% at 58% 42%, rgba(224, 216, 243, .60), transparent 70%),
-    radial-gradient(18% 20% at 38% 58%, rgba(210, 236, 219, .70), transparent 70%),
-    radial-gradient(16% 18% at 84% 56%, rgba(252, 231, 186, .55), transparent 70%);
-  animation: blendB 64s ease-in-out infinite alternate;
+    radial-gradient(20% 22% at 58% 42%, var(--b5), transparent 70%),
+    radial-gradient(18% 20% at 38% 58%, var(--b6), transparent 70%),
+    radial-gradient(16% 18% at 84% 56%, var(--b7), transparent 70%);
+  animation: blendB 38s ease-in-out infinite alternate;
 }
 @keyframes blendA {
   0%   { transform: translate(0, 0) rotate(0deg) scale(1); }
-  50%  { transform: translate(4%, -3%) rotate(9deg) scale(1.06); }
-  100% { transform: translate(-3%, 4%) rotate(-7deg) scale(1.02); } }
+  50%  { transform: translate(7%, -5%) rotate(14deg) scale(1.1); }
+  100% { transform: translate(-6%, 6%) rotate(-10deg) scale(1.04); } }
 @keyframes blendB {
-  0%   { transform: translate(0, 0) rotate(0deg) scale(1.05); }
-  50%  { transform: translate(-5%, 3%) rotate(-11deg) scale(1); }
-  100% { transform: translate(3%, -4%) rotate(13deg) scale(1.08); } }
+  0%   { transform: translate(0, 0) rotate(0deg) scale(1.06); }
+  50%  { transform: translate(-8%, 5%) rotate(-16deg) scale(1); }
+  100% { transform: translate(6%, -7%) rotate(18deg) scale(1.12); } }
 
 [data-testid="stAppViewContainer"], [data-testid="stMain"] { background: transparent; position: relative; z-index: 1; }
 
-/* floating light specks: one tiny dot whose shadows are the specks; the copy 100vh lower makes the loop seamless */
-[data-testid="stAppViewContainer"]::before {
-  content: ""; position: fixed; top: 0; left: 0; width: 4px; height: 4px; border-radius: 50%;
-  z-index: -1; pointer-events: none;
-  box-shadow:
-    8vw 14vh 6px 2px rgba(255,255,255,.9), 22vw 62vh 5px 1px rgba(255,236,190,.9), 37vw 30vh 7px 2px rgba(255,255,255,.8),
-    51vw 84vh 5px 1px rgba(255,255,255,.9), 64vw 44vh 6px 2px rgba(255,236,190,.85), 79vw 12vh 5px 1px rgba(255,255,255,.9),
-    91vw 70vh 7px 2px rgba(255,255,255,.8), 14vw 92vh 5px 1px rgba(255,236,190,.8), 44vw 6vh 6px 1px rgba(255,255,255,.85),
-    72vw 96vh 5px 2px rgba(255,255,255,.8),
-    8vw 114vh 6px 2px rgba(255,255,255,.9), 22vw 162vh 5px 1px rgba(255,236,190,.9), 37vw 130vh 7px 2px rgba(255,255,255,.8),
-    51vw 184vh 5px 1px rgba(255,255,255,.9), 64vw 144vh 6px 2px rgba(255,236,190,.85), 79vw 112vh 5px 1px rgba(255,255,255,.9),
-    91vw 170vh 7px 2px rgba(255,255,255,.8), 14vw 192vh 5px 1px rgba(255,236,190,.8), 44vw 106vh 6px 1px rgba(255,255,255,.85),
-    72vw 196vh 5px 2px rgba(255,255,255,.8);
-  animation: specks 110s linear infinite;
-}
-@keyframes specks { to { transform: translateY(-100vh); } }
-
 /* faint paper grain */
 [data-testid="stMain"]::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .07;
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--grain);
   background-image: url("__GRAIN__");
 }
 
+/* the drifting leaves, fireflies and clouds sit behind everything on the page */
+.st-key-life { position: fixed !important; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.st-key-scripts { display: none !important; }
+.life { position: absolute; inset: 0; }
+.life i { position: absolute; display: block; will-change: transform; }
+.life .lf { top: -7vh; width: 15px; height: 23px; border-radius: 80% 0 80% 0; opacity: 0;
+  background: linear-gradient(135deg, var(--lf1), var(--lf2));
+  animation: leafFall var(--d) linear infinite; animation-delay: var(--dl); }
+.life .lf.p { width: 13px; height: 13px; border-radius: 70% 0 70% 0; background: var(--pt); }
+@keyframes leafFall {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  6%   { opacity: .62; }
+  25%  { transform: translate(var(--sx), 28vh) rotate(110deg); }
+  50%  { transform: translate(calc(var(--sx) * -.7), 56vh) rotate(210deg); }
+  75%  { transform: translate(var(--sx), 84vh) rotate(300deg); }
+  94%  { opacity: .62; }
+  100% { transform: translate(calc(var(--sx) * .2), 114vh) rotate(400deg); opacity: 0; } }
+.life .ff { width: 7px; height: 7px; border-radius: 50%; background: var(--ff); opacity: .2;
+  box-shadow: 0 0 12px 4px var(--ffg);
+  animation: wander var(--d) ease-in-out infinite alternate, twinkle var(--t) ease-in-out infinite;
+  animation-delay: var(--dl), var(--dl); }
+@keyframes wander {
+  0%   { transform: translate(0, 0); }
+  35%  { transform: translate(var(--wx), var(--wy)); }
+  70%  { transform: translate(calc(var(--wx) * -.6), calc(var(--wy) * 1.4)); }
+  100% { transform: translate(calc(var(--wx) * .9), calc(var(--wy) * -.5)); } }
+@keyframes twinkle { 0%, 100% { opacity: .12; } 50% { opacity: .95; } }
+.life .cl { left: 0; width: 44vw; max-width: 560px; height: 150px; border-radius: 50%;
+  background: radial-gradient(closest-side, var(--cl), transparent);
+  animation: cloudDrift var(--d) linear infinite; animation-delay: var(--dl); }
+@keyframes cloudDrift { from { transform: translateX(-60vw); } to { transform: translateX(160vw); } }
+__LIFE_POSITIONS__
+
 [data-testid="stHeader"] {
-  background: rgba(243, 246, 238, .55); backdrop-filter: blur(14px) saturate(1.2);
+  background: var(--header); backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  border-bottom: 1px solid rgba(211, 224, 202, .7);
+  border-bottom: 1px solid var(--line);
 }
 [data-testid="stDecoration"] { display: none; }
-.stMainBlockContainer { max-width: 980px; padding-top: 5.5rem; padding-bottom: 4rem; }
+.stMainBlockContainer { max-width: 980px; padding-top: 5rem; padding-bottom: 4rem; }
 
 /* ---------- type ---------- */
-.stApp h1, .stApp h2, .stApp h3, .stApp h4 { font-family: var(--serif); color: var(--pine); font-weight: 400; letter-spacing: -.005em; }
-.stApp p, .stApp li, .stApp label { color: var(--pine); }
+.stApp h1, .stApp h2, .stApp h3, .stApp h4 { font-family: var(--serif); color: var(--ink); font-weight: 400; letter-spacing: -.005em; }
+.stApp p, .stApp li, .stApp label, .stApp td, .stApp th, .stApp summary { color: var(--ink); }
+.stApp a { color: var(--leaf); }
 [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--muted) !important; opacity: 1; }
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] * { color: var(--ink); font-family: var(--serif); }
+[data-testid="stMetricLabel"] p { color: var(--muted) !important; }
 
 /* ---------- buttons: lift on hover, squish on press ---------- */
-.stButton button, .stFormSubmitButton button {
+.stButton button, .stFormSubmitButton button, .stDownloadButton button, [data-testid="stPopover"] > div > button {
   border-radius: 999px; min-height: 3.1rem; padding: .55rem 1.5rem;
   font-weight: 700; font-size: 1.02rem;
   transition: background .15s, transform .25s var(--bounce), box-shadow .25s, border-color .15s;
 }
-.stButton button[kind="primary"] { background: var(--leaf); border-color: var(--leaf); color: #fff;
-  box-shadow: 0 6px 16px -8px rgba(47, 122, 99, .7); }
-.stButton button[kind="primary"] * { color: #fff !important; }
-.stButton button[kind="primary"]:hover { background: var(--leaf-dark); border-color: var(--leaf-dark);
-  transform: translateY(-2px); box-shadow: 0 12px 22px -10px rgba(47, 122, 99, .75); }
-.stButton button[kind="secondary"] { background: #fff; border: 1.5px solid var(--line); color: var(--pine); }
-.stButton button[kind="secondary"]:hover { border-color: var(--leaf); color: var(--leaf); transform: translateY(-2px); }
+.stButton button[kind="primary"], .stFormSubmitButton button[kind="primaryFormSubmit"] {
+  background: var(--leaf); border-color: var(--leaf); color: var(--on-leaf);
+  box-shadow: 0 6px 16px -8px var(--shadow); }
+.stButton button[kind="primary"] *, .stFormSubmitButton button[kind="primaryFormSubmit"] * { color: var(--on-leaf) !important; }
+.stButton button[kind="primary"]:hover, .stFormSubmitButton button[kind="primaryFormSubmit"]:hover {
+  background: var(--leaf-dark); border-color: var(--leaf-dark);
+  transform: translateY(-2px); box-shadow: 0 12px 22px -10px var(--shadow); }
+.stButton button[kind="secondary"], .stFormSubmitButton button[kind="secondaryFormSubmit"], .stDownloadButton button,
+[data-testid="stPopover"] > div > button {
+  background: var(--solid); border: 1.5px solid var(--line); color: var(--ink); }
+.stButton button[kind="secondary"] *, .stFormSubmitButton button[kind="secondaryFormSubmit"] *, .stDownloadButton button *,
+[data-testid="stPopover"] > div > button * { color: var(--ink); }
+.stButton button[kind="secondary"]:hover, .stDownloadButton button:hover, [data-testid="stPopover"] > div > button:hover {
+  border-color: var(--leaf); transform: translateY(-2px); }
 .stButton button:active { transform: scale(.96); transition-duration: .08s; }
-.stButton button:focus-visible { outline: 3px solid var(--marigold); outline-offset: 2px; }
+.stButton button:focus-visible, .stFormSubmitButton button:focus-visible, [data-testid="stPopover"] button:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Streamlit's own controls, in the theme's colours ---------- */
+[data-testid="stSlider"] [role="slider"] { background-color: var(--leaf) !important; }
+[data-testid="stSliderThumbValue"], [data-testid="stSliderThumbValue"] * { color: var(--leaf) !important; }
+[data-testid="stSlider"] div[style*="gradient"] { filter: var(--track-filter); }
+[data-testid="stCheckbox"][data-selected="true"] label > div:first-of-type {
+  background-color: var(--leaf) !important; border-color: var(--leaf) !important; }
+[data-testid="stButtonGroup"] button { background: var(--solid); border-color: var(--line); }
+[data-testid="stButtonGroup"] button * { color: var(--ink); }
+[data-testid="stButtonGroup"] button[data-selected="true"] {
+  background: color-mix(in srgb, var(--leaf) 14%, var(--solid)) !important; border-color: var(--leaf) !important; }
+[data-testid="stButtonGroup"] button[data-selected="true"] * { color: var(--leaf) !important; }
+[data-testid="stTab"] p { color: var(--muted); }
+[data-testid="stTab"][data-selected="true"] p { color: var(--leaf) !important; font-weight: 700; }
+[data-testid="stTab"][data-selected="true"] div[data-rac]:not([data-testid]):empty { background-color: var(--leaf) !important; }
+[data-testid="stExpander"] details { border-color: var(--line); background: transparent; }
+[data-testid="stExpander"] summary:hover * { color: var(--leaf); }
 
 /* ---------- cards rise in when a screen opens ---------- */
 [class*="st-key-card_"] {
-  background: rgba(255, 255, 255, .8); border: 1px solid rgba(255, 255, 255, .9); border-radius: 24px;
+  background: var(--card); border: 1px solid var(--card-border); border-radius: 24px;
   padding: 1.6rem 1.8rem 1.4rem;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 22px 46px -30px rgba(31, 74, 64, .38);
+  box-shadow: inset 0 1px 0 var(--card-border), 0 22px 46px -30px var(--shadow);
   animation: rise .6s var(--bounce) both;
 }
 [class*="st-key-card_"] + [class*="st-key-card_"] { animation-delay: .08s; }
@@ -124,7 +158,7 @@ GLOBAL_CSS = """
 /* ---------- answers as big tap-friendly pills that pop when chosen ---------- */
 [data-testid="stRadioGroup"] { gap: .5rem; flex-wrap: wrap; }
 [data-testid="stRadioOption"] {
-  background: #fff; border: 1.5px solid var(--line); border-radius: 999px;
+  background: var(--solid); border: 1.5px solid var(--line); border-radius: 999px;
   padding: .5rem 1.15rem; margin: 0; min-height: 2.75rem; cursor: pointer;
   transition: background .15s, border-color .15s, transform .2s var(--bounce);
 }
@@ -132,8 +166,8 @@ GLOBAL_CSS = """
 [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) { display: none; }
 [data-testid="stRadioOption"][data-selected="true"] { background: var(--leaf); border-color: var(--leaf);
   animation: pop .35s var(--bounce); }
-[data-testid="stRadioOption"][data-selected="true"] p { color: #fff !important; }
-[data-testid="stRadioOption"]:has(input:focus-visible) { outline: 3px solid var(--marigold); outline-offset: 2px; }
+[data-testid="stRadioOption"][data-selected="true"] p { color: var(--on-leaf) !important; }
+[data-testid="stRadioOption"]:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
 @keyframes pop { 0% { transform: scale(.9); } 100% { transform: scale(1); } }
 .stRadio [data-testid="stWidgetLabel"] p, .stSlider [data-testid="stWidgetLabel"] p,
 .stSelectbox [data-testid="stWidgetLabel"] p, .stNumberInput [data-testid="stWidgetLabel"] p {
@@ -141,11 +175,21 @@ GLOBAL_CSS = """
 }
 .stRadio { margin-bottom: .35rem; }
 
+/* ---------- the toolbar (language, theme, account) ---------- */
+.st-key-toolbar { margin: -.8rem 0 .6rem; gap: .5rem; }
+.st-key-toolbar [data-testid="stPopover"] > div > button, .st-key-toolbar .stButton button {
+  min-height: 2.5rem; padding: .3rem 1rem; font-size: .95rem; font-weight: 600; box-shadow: none; }
+[data-testid="stPopoverBody"] { background: var(--solid); border: 1px solid var(--line); }
+[data-testid="stPopoverBody"] [data-testid="stRadioGroup"] { flex-direction: column; flex-wrap: nowrap; }
+[data-testid="stPopoverBody"] .stButton button { min-height: 2.6rem; }
+
 /* ---------- home ---------- */
-.hero h1 { font-size: clamp(2.4rem, 5.2vw, 3.6rem); line-height: 1.06; margin: 0 0 1rem;
+.hero h1 { font-size: clamp(2.2rem, 4.8vw, 3.3rem); line-height: 1.08; margin: 0 0 .7rem;
   animation: rise .7s var(--bounce) both; }
-.hero-lede { font-size: 1.18rem; line-height: 1.6; color: var(--muted) !important; max-width: 32rem; margin: 0 0 .4rem;
-  animation: rise .7s .1s var(--bounce) both; }
+.hero-tagline { font-family: var(--serif); font-size: 1.3rem; line-height: 1.4; color: var(--leaf) !important;
+  margin: 0 0 .8rem; animation: rise .7s .06s var(--bounce) both; }
+.hero-lede { font-size: 1.12rem; line-height: 1.6; color: var(--muted) !important; max-width: 32rem; margin: 0 0 .4rem;
+  animation: rise .7s .12s var(--bounce) both; }
 .hero-note { color: var(--muted) !important; font-size: .95rem; margin: .2rem 0 0; }
 .garden { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
 
@@ -153,11 +197,11 @@ GLOBAL_CSS = """
 .how h2 { font-size: 1.9rem; margin: 0 0 1.1rem; }
 .how-steps { list-style: none; padding: 0 !important; margin: 0 !important; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; }
 .how-steps li { margin: 0 !important; padding: 1.1rem 1.1rem 1.2rem !important; display: flex; gap: .9rem; align-items: flex-start;
-  background: rgba(255, 255, 255, .7); border: 1px solid rgba(255, 255, 255, .9); border-radius: 20px;
+  background: var(--card); border: 1px solid var(--card-border); border-radius: 20px;
   transition: transform .3s var(--bounce), box-shadow .3s; }
-.how-steps li:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 16px 30px -22px rgba(31, 74, 64, .5); }
-.how-num { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--marigold);
-  color: var(--pine); font-weight: 700; display: grid; place-items: center; font-size: 1.1rem;
+.how-steps li:hover { transform: translateY(-4px) rotate(-.4deg); box-shadow: 0 16px 30px -22px var(--shadow); }
+.how-num { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--accent);
+  color: var(--on-accent); font-weight: 700; display: grid; place-items: center; font-size: 1.1rem;
   transition: transform .35s var(--bounce); }
 .how-steps li:hover .how-num { transform: scale(1.15) rotate(-8deg); }
 .how-steps h3 { font-size: 1.2rem; margin: .2rem 0 .35rem; }
@@ -165,7 +209,7 @@ GLOBAL_CSS = """
 @media (max-width: 760px) { .how-steps { grid-template-columns: 1fr; } }
 
 .family { display: flex; gap: 1.2rem; align-items: center; margin-top: 2.4rem; padding: 1.4rem 1.6rem;
-  background: rgba(246, 211, 195, .78); border: 1px solid rgba(255, 255, 255, .7); border-radius: 24px; }
+  background: var(--family-bg); border: 1px solid var(--card-border); border-radius: 24px; }
 .family img { width: 104px; flex: none; }
 .family h3 { font-size: 1.25rem; margin: 0 0 .3rem; }
 .family p { margin: 0; line-height: 1.5; }
@@ -176,15 +220,14 @@ GLOBAL_CSS = """
   .st-key-hero [data-testid="stHorizontalBlock"] { flex-direction: column-reverse; gap: 0; }
   .st-key-hero .st-key-hero_btns [data-testid="stHorizontalBlock"] { flex-direction: row; gap: .6rem; }
 }
-.st-key-card_promo { margin-top: 2.4rem; }
+[class*="st-key-card_promo"] { margin-top: 2.4rem; }
 .promo h2 { font-size: clamp(1.7rem, 3.6vw, 2.2rem); line-height: 1.15; margin: 0 0 .6rem; }
-.promo p { margin: 0 0 1rem; line-height: 1.6; color: var(--muted) !important; font-size: 1.08rem; max-width: 30rem; }
+.promo p { margin: 0 0 1rem; line-height: 1.6; color: var(--muted) !important; font-size: 1.06rem; max-width: 32rem; }
 .shelf-img { width: 100%; max-width: 400px; display: block; margin: 0 auto; }
-.st-key-card_promo .stButton { margin-top: .2rem; }
 .st-key-card_garden { padding: 1.2rem 1.4rem 1rem; }
 @media (max-width: 640px) { .st-key-card_garden { padding: 1rem .9rem .8rem; } }
 .ds-badge { display: inline-flex; align-items: center; gap: .6rem; padding: .4rem 1.1rem .4rem .45rem; border-radius: 999px;
-  background: rgba(255, 255, 255, .9); border: 1px solid var(--line); font-size: .95rem; line-height: 1.35; color: var(--pine); }
+  background: var(--solid); border: 1px solid var(--line); font-size: .95rem; line-height: 1.35; color: var(--ink); }
 .ds-badge b { font-weight: 700; }
 .ds-drop-wrap { width: 2rem; height: 2rem; border-radius: 50%; flex: none; display: grid; place-items: center;
   background: radial-gradient(circle at 35% 30%, #FFFFFF, #E3F1F7 60%, #C3DEEA); }
@@ -199,8 +242,8 @@ GLOBAL_CSS = """
 .tracker .bar { height: 8px; border-radius: 999px; background: var(--mist); overflow: hidden; }
 .tracker .bar i { display: block; height: 100%; width: 0; border-radius: 999px; }
 .tracker .done .bar i { width: 100%; background: var(--leaf); }
-.tracker .now .bar i { width: 100%; background: var(--marigold); animation: fill .7s var(--bounce) both; }
-.tracker .now { color: var(--pine); font-weight: 700; }
+.tracker .now .bar i { width: 100%; background: var(--accent); animation: fill .7s var(--bounce) both; }
+.tracker .now { color: var(--ink); font-weight: 700; }
 @keyframes fill { from { width: 0; } }
 @media (max-width: 640px) { .tracker li span { display: none; } .tracker li.now span { display: inline; } }
 .step-head h1 { font-size: clamp(2rem, 4.5vw, 2.7rem); margin: 0 0 .3rem; animation: rise .5s var(--bounce) both; }
@@ -208,42 +251,64 @@ GLOBAL_CSS = """
 
 /* ---------- result: the next-step card ---------- */
 .outcome { display: grid; grid-template-columns: 220px 1fr; gap: 1.6rem; align-items: center;
-  border-radius: 28px; padding: 1.8rem 2rem; border: 1px solid rgba(255, 255, 255, .85);
-  box-shadow: 0 18px 40px -28px rgba(31, 74, 64, .35); animation: rise .7s var(--bounce) both; }
+  border-radius: 28px; padding: 1.8rem 2rem; border: 1px solid var(--card-border);
+  box-shadow: 0 18px 40px -28px var(--shadow); animation: rise .7s var(--bounce) both; }
 .outcome img { width: 100%; display: block; }
 .outcome .eyebrow { margin: 0 0 .25rem; color: var(--muted) !important; font-size: 1rem; }
 .outcome h1 { font-size: clamp(2rem, 4.6vw, 2.6rem); line-height: 1.1; margin: 0 0 .7rem; }
 .outcome p { line-height: 1.55; margin: 0 0 .9rem; font-size: 1.08rem; }
-.outcome .when { display: inline-flex; align-items: center; gap: .5rem; background: rgba(255,255,255,.8);
+.outcome .when { display: inline-flex; align-items: center; gap: .5rem; background: var(--solid);
   border: 1px solid var(--line); border-radius: 999px; padding: .55rem 1rem; font-weight: 700; font-size: 1rem; }
 .outcome .when b { width: .7rem; height: .7rem; border-radius: 50%; background: currentColor; display: inline-block;
   animation: pulse 2.4s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.7); } }
-.outcome.keep  { background: linear-gradient(135deg, rgba(255,255,255,.82) 40%, rgba(226,241,230,.82)); }
-.outcome.watch { background: linear-gradient(135deg, rgba(255,255,255,.82) 40%, rgba(252,239,210,.82)); }
-.outcome.doctor{ background: linear-gradient(135deg, rgba(255,255,255,.82) 40%, rgba(225,238,244,.82)); }
+.outcome.keep   { background: linear-gradient(135deg, var(--card) 40%, var(--keep-bg)); }
+.outcome.watch  { background: linear-gradient(135deg, var(--card) 40%, var(--watch-bg)); }
+.outcome.doctor { background: linear-gradient(135deg, var(--card) 40%, var(--doctor-bg)); }
+.outcome.keep h1, .outcome.keep .when { color: var(--keep); }
+.outcome.watch h1, .outcome.watch .when { color: var(--watch); }
+.outcome.doctor h1, .outcome.doctor .when { color: var(--doctor); }
 @media (max-width: 700px) { .outcome { grid-template-columns: 1fr; padding: 1.4rem; text-align: center; }
   .outcome img { max-width: 200px; margin: 0 auto; } }
 
 .noticed { list-style: none; padding: 0 !important; margin: .2rem 0 0 !important; display: flex; flex-direction: column; gap: .6rem; }
 .noticed li { margin: 0 !important; display: flex; gap: .75rem; align-items: flex-start; padding: .75rem .9rem;
-  background: var(--sage); border-radius: 14px; line-height: 1.45;
+  background: var(--mist); border-radius: 14px; line-height: 1.45;
   animation: rise .45s var(--bounce) both; }
 .noticed li:nth-child(2) { animation-delay: .06s; } .noticed li:nth-child(3) { animation-delay: .12s; }
 .noticed li:nth-child(4) { animation-delay: .18s; } .noticed li:nth-child(5) { animation-delay: .24s; }
 .noticed li:nth-child(n+6) { animation-delay: .3s; }
-.noticed li::before { content: ""; flex: none; width: .65rem; height: .65rem; margin-top: .42rem; border-radius: 50%; background: var(--marigold); }
-.noticed-none { background: var(--sage); border-radius: 14px; padding: .9rem 1rem; margin: .2rem 0 0; }
+.noticed li::before { content: ""; flex: none; width: .65rem; height: .65rem; margin-top: .42rem; border-radius: 50%; background: var(--accent); }
+.noticed-none { background: var(--mist); border-radius: 14px; padding: .9rem 1rem; margin: .2rem 0 0; }
+.compare { background: var(--mist); border-radius: 14px; padding: .9rem 1rem; margin: .6rem 0 0; line-height: 1.5; }
+.compare p { margin: .2rem 0; }
 
 /* ---------- games ---------- */
 .st-key-mm_grid button { min-height: 4.6rem; font-size: 2rem; border-radius: 18px; }
 .st-key-mm_grid button:hover { transform: translateY(-3px) rotate(-2deg); }
 [data-testid="stButtonGroup"] button { transition: transform .25s var(--bounce); }
 [data-testid="stButtonGroup"] button:hover { transform: translateY(-2px); }
+.best-line { color: var(--muted) !important; margin: .2rem 0 0; }
+.stButton button[kind="tertiary"] { min-height: 2rem; padding: .15rem .6rem; font-size: .92rem; font-weight: 600;
+  color: var(--muted); background: transparent; border: 0; box-shadow: none; }
+.stButton button[kind="tertiary"]:hover { color: var(--leaf); transform: none; }
+
+/* ---------- account and progress ---------- */
+.profile-row { display: flex; align-items: center; gap: .8rem; }
+.avatar { width: 2.6rem; height: 2.6rem; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: 1.1rem; }
+.profile-row h4 { margin: 0; font-size: 1.15rem; }
+.profile-row p { margin: 0; color: var(--muted) !important; font-size: .95rem; }
+.pill-note { display: inline-block; padding: .2rem .7rem; border-radius: 999px; background: var(--mist);
+  color: var(--ink); font-size: .85rem; font-weight: 700; }
+.history-row { display: flex; gap: 1rem; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.history-row h4 { margin: 0; font-size: 1.15rem; }
+.history-row .when-tag { color: var(--muted); font-size: .95rem; }
 
 /* ---------- people who prefer less movement ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+  .st-key-life { display: none !important; }
 }
 </style>
 """
@@ -382,7 +447,7 @@ _GARDEN = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
     <rect x="-2" y="-9" width="4" height="18" rx="2" fill="#1F4A40"/>
   </g></g>
 </svg>"""
-GARDEN_IMG = _as_img(_GARDEN, "garden", "A potted plant growing and flowering, with a butterfly flying past")
+GARDEN_IMG = _as_img(_GARDEN, "garden", "__ALT__")
 
 # A small waving family illustration for the "filling this in for someone" box
 _FAMILY = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
@@ -400,7 +465,7 @@ _FAMILY = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100">
   <path d="M34 36 Q38 39 42 36" stroke="#1F4A40" stroke-width="1.6" fill="none" stroke-linecap="round"/>
   <path d="M81 47 Q84 50 87 47" stroke="#1F4A40" stroke-width="1.5" fill="none" stroke-linecap="round"/>
 </svg>"""
-FAMILY_IMG = _as_img(_FAMILY, "", "A grandmother and grandson waving")
+FAMILY_IMG = _as_img(_FAMILY, "", "__ALT__")
 
 
 # 2. CHECK-IN: a plant that grows one stage per step -------------------------------
@@ -441,15 +506,16 @@ def _sprout(stage, total):
 </svg>"""
 
 
-def steps_html(titles, current):
+def steps_html(titles, current, label_fmt, aria, plant_alt):
     """The progress tracker above each check-in step, with a plant that grows each step."""
     items = []
     for i, title in enumerate(titles):
         state = "done" if i < current else "now" if i == current else "todo"
-        label = f"Step {i + 1} of {len(titles)}: {title}" if i == current else title
-        items.append(f'<li class="{state}"><div class="bar"><i></i></div><span>{label}</span></li>')
-    plant = _as_img(_sprout(current + 1, len(titles)), "", f"Your plant, stage {current + 1} of {len(titles)}")
-    return f'<div class="growbar">{plant}<ol class="tracker" aria-label="Check-in progress">{"".join(items)}</ol></div>'
+        label = label_fmt.format(i=i + 1, n=len(titles), title=title) if i == current else title
+        items.append(f'<li class="{state}"><div class="bar"><i></i></div><span>{escape(label)}</span></li>')
+    plant = _as_img(_sprout(current + 1, len(titles)), "", escape(plant_alt))
+    return (f'<div class="growbar">{plant}<ol class="tracker" aria-label="{escape(aria)}">'
+            f'{"".join(items)}</ol></div>')
 
 
 # 3. RESULT: one illustration per next step ---------------------------------------
@@ -514,50 +580,32 @@ def _outcome_svg(kind):
 </svg>"""
 
 
-OUTCOMES = {
-    "keep": {
-        "title": "Keep it up",
-        "colour": "#2F7A63",
-        "message": "Your answers don't show the early signs we look for. Keep your habits going.",
-        "when": "Check in again in 6 months",
-        "alt": "A flowering plant with sparkles",
-    },
-    "watch": {
-        "title": "Worth keeping an eye on",
-        "colour": "#9A6510",
-        "message": "A few answers are worth watching. Try the ideas below, and mention memory at your next check-up.",
-        "when": "Check in again in 3 months",
-        "alt": "A plant being watered",
-    },
-    "doctor": {
-        "title": "Worth a chat with a doctor",
-        "colour": "#2C6680",
-        "message": "Some answers match early signs doctors like to check. That isn't a diagnosis, and many causes can be treated.",
-        "when": "Book a visit in the next few weeks",
-        "alt": "A plant next to a gently beating heart",
-    },
-}
+OUTCOMES = ("keep", "watch", "doctor")
 
 
-def outcome_html(kind):
-    o = OUTCOMES[kind]
-    art = _as_img(_outcome_svg(kind), "", o["alt"])
+def outcome_html(kind, eyebrow, title, message, when, alt):
+    art = _as_img(_outcome_svg(kind), "", escape(alt))
     return f"""
 <div class="outcome {kind}">
   {art}
   <div>
-    <p class="eyebrow">Your next step</p>
-    <h1 style="color:{o['colour']}">{o['title']}</h1>
-    <p>{o['message']}</p>
-    <span class="when" style="color:{o['colour']}"><b></b>{o['when']}</span>
+    <p class="eyebrow">{escape(eyebrow)}</p>
+    <h1>{escape(title)}</h1>
+    <p>{escape(message)}</p>
+    <span class="when"><b></b>{escape(when)}</span>
   </div>
 </div>"""
 
 
-def noticed_html(items):
+def noticed_html(items, none_text):
     if not items:
-        return '<p class="noticed-none">Nothing in your answers stood out.</p>'
-    return '<ul class="noticed">' + "".join(f"<li>{t}</li>" for t in items) + "</ul>"
+        return f'<p class="noticed-none">{escape(none_text)}</p>'
+    return '<ul class="noticed">' + "".join(f"<li>{escape(t)}</li>" for t in items) + "</ul>"
+
+
+def img(tag, alt):
+    """Put a description (for screen readers) into one of the pictures above."""
+    return tag.replace("__ALT__", escape(alt))
 
 
 # The name in the top-left corner (a small picture, so it shows on every page)
@@ -679,4 +727,171 @@ def _shelf_svg():
 </svg>"""
 
 
-SHELF_IMG = _as_img(_shelf_svg(), "shelf-img", "A shelf of potted flowers: a daisy, a tulip, a sunflower and lavender")
+SHELF_IMG = _as_img(_shelf_svg(), "shelf-img", "__ALT__")
+
+
+# ---------------------------------------------------------------------------
+# THE LIVING BACKGROUND: where each leaf, firefly and cloud starts, and how fast it moves
+# ---------------------------------------------------------------------------
+# (left %, seconds to fall, start offset in seconds, sway in px, is it a petal?)
+_LEAVES = [(5, 34, -2, 60, 0), (17, 41, -19, -70, 1), (29, 37, -9, 50, 0), (41, 46, -31, -60, 0),
+           (53, 39, -14, 80, 1), (64, 43, -26, -50, 0), (75, 36, -6, 65, 0), (87, 48, -37, -80, 1),
+           (95, 52, -45, -40, 0)]
+# (left %, top %, wander x px, wander y px, seconds per wander, seconds per twinkle, offset)
+_FIREFLIES = [(7, 22, 40, -30, 11, 3.2, -1), (16, 68, -50, 30, 13, 4.1, -5), (27, 40, 30, 40, 9, 2.8, -3),
+              (36, 84, 60, -20, 14, 3.6, -8), (47, 16, -40, 35, 12, 4.4, -2), (58, 58, 45, 25, 10, 3.0, -6),
+              (66, 30, -35, -40, 15, 3.8, -9), (74, 76, 50, -35, 11, 2.6, -4), (83, 46, -55, 20, 13, 4.0, -7),
+              (92, 14, 30, 45, 12, 3.4, -10), (12, 50, 35, -45, 16, 3.9, -12), (88, 88, -30, -30, 10, 3.1, -3)]
+# (top %, seconds to cross, start offset, scale)
+_CLOUDS = [(8, 120, -20, 1), (30, 150, -95, .75), (62, 135, -60, .9)]
+
+
+def _life_positions():
+    rules = []
+    for i, (left, d, dl, sx, _) in enumerate(_LEAVES, 1):
+        rules.append(f".life .l{i} {{ left: {left}%; --d: {d}s; --dl: {dl}s; --sx: {sx}px; }}")
+    for i, (left, top, wx, wy, d, tw, dl) in enumerate(_FIREFLIES, 1):
+        rules.append(f".life .f{i} {{ left: {left}%; top: {top}%; --wx: {wx}px; --wy: {wy}px; "
+                     f"--d: {d}s; --t: {tw}s; --dl: {dl}s; }}")
+    for i, (top, d, dl, sc) in enumerate(_CLOUDS, 1):
+        rules.append(f".life .c{i} {{ top: {top}%; --d: {d}s; --dl: {dl}s; scale: {sc}; }}")
+    return "\n".join(rules)
+
+
+GLOBAL_CSS = GLOBAL_CSS.replace("__LIFE_POSITIONS__", _life_positions())
+
+LIFE_HTML = ('<div class="life" aria-hidden="true">'
+             + "".join(f'<i class="lf l{i}{" p" if petal else ""}"></i>' for i, (*_, petal) in enumerate(_LEAVES, 1))
+             + "".join(f'<i class="ff f{i}"></i>' for i in range(1, len(_FIREFLIES) + 1))
+             + "".join(f'<i class="cl c{i}"></i>' for i in range(1, len(_CLOUDS) + 1))
+             + "</div>")
+
+
+# ---------------------------------------------------------------------------
+# THEMES: each one is a set of colours. The CSS above only uses these names.
+# ---------------------------------------------------------------------------
+_LIGHT_OUTCOMES = dict(keep="#2F7A63", watch="#9A6510", doctor="#2C6680",
+                       keep_bg="rgba(226,241,230,.82)", watch_bg="rgba(252,239,210,.82)",
+                       doctor_bg="rgba(225,238,244,.82)")
+
+THEMES = {
+    "garden": dict(
+        bg="#F3F6EE", ink="#1F4A40", muted="#52695F", leaf="#2F7A63", leaf_dark="#245F4D", on_leaf="#FFFFFF",
+        mist="#E3ECDB", line="#D3E0CA", accent="#F2B03D", on_accent="#1F4A40", solid="#FFFFFF",
+        card="rgba(255,255,255,.8)", card_border="rgba(255,255,255,.9)", header="rgba(243,246,238,.6)",
+        shadow="rgba(31,74,64,.38)", family_bg="rgba(246,211,195,.78)", grain=".07", track_filter="none",
+        b1="rgba(196,226,194,.95)", b2="rgba(250,221,162,.85)", b3="rgba(193,223,236,.8)",
+        b4="rgba(247,212,197,.75)", b5="rgba(224,216,243,.6)", b6="rgba(210,236,219,.7)",
+        b7="rgba(252,231,186,.55)",
+        lf1="#A7D3AE", lf2="#4E9A78", pt="#F6C6C0", ff="#FFF6C9", ffg="rgba(255,206,110,.6)",
+        cl="rgba(255,255,255,.75)", chart_bg="#FFFFFF", **_LIGHT_OUTCOMES),
+    "ocean": dict(
+        bg="#EEF5F8", ink="#16384A", muted="#4E6877", leaf="#2A6F97", leaf_dark="#215A7B", on_leaf="#FFFFFF",
+        mist="#DCEAF2", line="#C8DCE7", accent="#F2B03D", on_accent="#16384A", solid="#FFFFFF",
+        card="rgba(255,255,255,.8)", card_border="rgba(255,255,255,.9)", header="rgba(238,245,248,.6)",
+        shadow="rgba(22,56,74,.38)", family_bg="rgba(249,220,203,.78)", grain=".06",
+        track_filter="hue-rotate(40deg)",
+        b1="rgba(178,222,236,.9)", b2="rgba(203,232,245,.9)", b3="rgba(190,230,214,.8)",
+        b4="rgba(250,226,200,.7)", b5="rgba(196,214,245,.6)", b6="rgba(170,220,226,.7)",
+        b7="rgba(255,236,200,.5)",
+        lf1="#B6E0EC", lf2="#4C9DB8", pt="#FFFFFF", ff="#F4FBFF", ffg="rgba(120,190,235,.6)",
+        cl="rgba(255,255,255,.8)", chart_bg="#FFFFFF", **_LIGHT_OUTCOMES),
+    "blossom": dict(
+        bg="#FBF3F5", ink="#4A2338", muted="#7A5568", leaf="#A8436C", leaf_dark="#8B3458", on_leaf="#FFFFFF",
+        mist="#F4E2E8", line="#EAD0DA", accent="#E9A23B", on_accent="#4A2338", solid="#FFFFFF",
+        card="rgba(255,255,255,.8)", card_border="rgba(255,255,255,.9)", header="rgba(251,243,245,.6)",
+        shadow="rgba(74,35,56,.32)", family_bg="rgba(248,213,207,.8)", grain=".06",
+        track_filter="hue-rotate(175deg)",
+        b1="rgba(246,200,214,.85)", b2="rgba(255,222,200,.8)", b3="rgba(226,206,240,.7)",
+        b4="rgba(255,236,214,.7)", b5="rgba(240,190,210,.55)", b6="rgba(250,214,226,.7)",
+        b7="rgba(255,228,190,.5)",
+        lf1="#F8CAD8", lf2="#E48AAE", pt="#FFFFFF", ff="#FFF7FB", ffg="rgba(240,150,190,.55)",
+        cl="rgba(255,255,255,.75)", chart_bg="#FFFFFF", **_LIGHT_OUTCOMES),
+    "night": dict(
+        bg="#0E1A1B", ink="#E6EFEA", muted="#A7BCB4", leaf="#6CCB9F", leaf_dark="#58B68A", on_leaf="#0E1A1B",
+        mist="#1E3130", line="#2F4744", accent="#F2C063", on_accent="#0E1A1B", solid="#172A29",
+        card="rgba(20,36,36,.84)", card_border="rgba(120,170,155,.18)", header="rgba(14,26,27,.7)",
+        shadow="rgba(0,0,0,.6)", family_bg="rgba(70,45,50,.8)", grain=".04",
+        track_filter="brightness(1.6) saturate(.9) hue-rotate(-8deg)",
+        b1="rgba(38,92,80,.55)", b2="rgba(60,52,110,.45)", b3="rgba(24,70,90,.5)", b4="rgba(90,50,80,.35)",
+        b5="rgba(70,60,140,.35)", b6="rgba(30,100,80,.4)", b7="rgba(120,100,40,.25)",
+        lf1="#3E7A62", lf2="#24533F", pt="#7A6AA0", ff="#FFF3B0", ffg="rgba(255,220,110,.8)",
+        cl="rgba(150,180,200,.07)", chart_bg="#172A29",
+        keep="#7FD6AC", watch="#F2C063", doctor="#8CC8E8", keep_bg="rgba(40,80,64,.6)",
+        watch_bg="rgba(90,70,30,.55)", doctor_bg="rgba(30,60,80,.55)"),
+    "contrast": dict(
+        bg="#FFFFFF", ink="#000000", muted="#262626", leaf="#00513F", leaf_dark="#00362A", on_leaf="#FFFFFF",
+        mist="#EFEFEF", line="#000000", accent="#FFC000", on_accent="#000000", solid="#FFFFFF",
+        card="#FFFFFF", card_border="#000000", header="#FFFFFF", shadow="rgba(0,0,0,0)", family_bg="#FFFFFF",
+        grain="0", track_filter="saturate(1.2) brightness(.6)",
+        b1="transparent", b2="transparent", b3="transparent", b4="transparent", b5="transparent",
+        b6="transparent", b7="transparent",
+        lf1="transparent", lf2="transparent", pt="transparent", ff="transparent", ffg="transparent",
+        cl="transparent", chart_bg="#FFFFFF",
+        keep="#00513F", watch="#6B4000", doctor="#00406E", keep_bg="#FFFFFF", watch_bg="#FFFFFF",
+        doctor_bg="#FFFFFF"),
+}
+DARK_THEMES = {"night"}
+
+# Extra rules for themes that need more than new colours
+_THEME_EXTRA = {
+    "night": """
+.stApp, .stApp [data-testid="stMarkdownContainer"] { color: var(--ink); }
+[data-testid="stTextInputRootElement"], [data-testid="stNumberInputContainer"], [data-testid="stSelectbox"] div[data-rac],
+[data-testid="stTextInputRootElement"] input, [data-testid="stNumberInputContainer"] input {
+  background-color: var(--solid) !important; color: var(--ink) !important; border-color: var(--line) !important; }
+[data-testid="stNumberInputContainer"] button { color: var(--ink) !important; }
+.stApp svg { color: inherit; }
+[data-testid="stAlertContainer"] { background-color: var(--mist) !important; }
+[data-testid="stAlertContainer"] * { color: var(--ink) !important; }
+[data-testid="stSelectbox"] *, [data-testid="stSelectbox"] input { color: var(--ink) !important; }
+[data-testid="stHeader"] [data-testid="stIconMaterial"], [data-testid="stTooltipIcon"] * { color: var(--ink) !important; }
+[role="listbox"], [role="listbox"] li, [role="option"] { background-color: var(--solid) !important; color: var(--ink) !important; }
+[role="option"][aria-selected="true"], [role="option"]:hover { background-color: var(--mist) !important; }
+[data-testid="stExpander"] summary, [data-testid="stExpander"] summary * { color: var(--ink) !important; }
+""",
+    "contrast": """
+.st-key-life { display: none !important; }
+[class*="st-key-card_"], .how-steps li, .family, .outcome { border-width: 2px !important; border-color: #000 !important; box-shadow: none !important; }
+[data-testid="stRadioOption"], .stButton button, .stDownloadButton button, [data-testid="stPopover"] > div > button,
+[data-testid="stButtonGroup"] button { border-width: 2px !important; border-color: #000 !important; }
+.noticed li, .noticed-none, .compare { border: 2px solid #000; }
+.stApp a { text-decoration: underline; }
+""",
+}
+
+# Fonts for scripts that Young Serif and Atkinson don't cover
+_SCRIPT_FONTS = {
+    "zh": ("Noto+Serif+SC:wght@500", "'Noto Serif SC'"),
+    "hi": ("Noto+Serif+Devanagari:wght@500", "'Noto Serif Devanagari'"),
+    "ar": ("Noto+Naskh+Arabic:wght@500", "'Noto Naskh Arabic'"),
+}
+
+_RTL = """
+[data-testid="stMainBlockContainer"], [data-testid="stHeader"], [data-testid="stPopoverBody"] { direction: rtl; }
+[data-testid="stMainBlockContainer"] p, [data-testid="stMainBlockContainer"] li,
+[data-testid="stMainBlockContainer"] h1, [data-testid="stMainBlockContainer"] h2,
+[data-testid="stMainBlockContainer"] h3, [data-testid="stMainBlockContainer"] h4 { text-align: right; }
+[data-testid="stSlider"], .stVegaLiteChart, [data-testid="stArrowVegaLiteChart"] { direction: ltr; }
+.outcome { text-align: right; }
+@media (max-width: 700px) { .outcome, .outcome p, .outcome h1 { text-align: center !important; } }
+"""
+
+
+def theme_css(name, lang="en", rtl=False):
+    """The <style> block for a theme (and the language's fonts and reading direction)."""
+    colours = THEMES.get(name, THEMES["garden"])
+    names = [k for k in colours if k != "chart_bg"]
+    variables = "".join(f"--{k.replace('_', '-')}: {colours[k]}; " for k in names)
+    css = f":root {{ {variables}}}\n" + _THEME_EXTRA.get(name, "")
+    if lang in _SCRIPT_FONTS:
+        family, quoted = _SCRIPT_FONTS[lang]
+        css = (f"@import url('https://fonts.googleapis.com/css2?family={family}&display=swap');\n" + css +
+               f":root {{ --serif: 'Young Serif', {quoted}, Georgia, serif; }}\n")
+    if rtl:
+        css += _RTL
+    return f"<style>{css}</style>"
+
+
+def theme_colours(name):
+    return THEMES.get(name, THEMES["garden"])

@@ -6,3 +6,6 @@ joblib
 google-genai==3.0.0
 # Change this to the version printed at the end of your Colab notebook
 scikit-learn==1.9.1
+# For accounts (only used once a database link is in Secrets)
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
